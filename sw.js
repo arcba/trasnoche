@@ -1,5 +1,5 @@
 /* Guarda los juegos en el teléfono. Primero usa la copia guardada, así abre al instante en modo avión y también con el wifi sin internet del avión. */
-const CAJA = 'trasnoche-b3afabfeba', PAG = new URL('./', self.location).href, EXTRA = ['manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'].map((f) => new URL(f, self.location).href);
+const CAJA = 'trasnoche-aa2cbc40a9', PAG = new URL('./', self.location).href, EXTRA = ['manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'].map((f) => new URL(f, self.location).href);
 /* Safari rechaza páginas guardadas que vinieron de una redirección: se guarda una copia limpia. */
 const baja = async (c, u) => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw Error(u + ' ' + r.status); await c.put(u, new Response(await r.blob(), { headers: { 'Content-Type': r.headers.get('Content-Type') || 'text/html; charset=utf-8' } })); };
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CAJA).then(async (c) => { await baja(c, PAG); await Promise.all(EXTRA.map((u) => baja(c, u).catch(() => {}))); await self.skipWaiting(); })); });
