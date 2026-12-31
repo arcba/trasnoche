@@ -1,0 +1,7 @@
+/* Guarda los juegos en el teléfono. Primero usa la copia guardada, así abre al instante en modo avión y también con el wifi sin internet del avión. */
+const CAJA = 'trasnoche-b3afabfeba', PAG = new URL('./', self.location).href, EXTRA = ['manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'].map((f) => new URL(f, self.location).href);
+/* Safari rechaza páginas guardadas que vinieron de una redirección: se guarda una copia limpia. */
+const baja = async (c, u) => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw Error(u + ' ' + r.status); await c.put(u, new Response(await r.blob(), { headers: { 'Content-Type': r.headers.get('Content-Type') || 'text/html; charset=utf-8' } })); };
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CAJA).then(async (c) => { await baja(c, PAG); await Promise.all(EXTRA.map((u) => baja(c, u).catch(() => {}))); await self.skipWaiting(); })); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k.startsWith('trasnoche-') && k !== CAJA).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', (e) => { if (e.request.method !== 'GET') return; const u = e.request.url.split(/[?#]/)[0]; if (e.request.mode === 'navigate' && u.startsWith(PAG)) e.respondWith(caches.match(PAG).then((r) => r || fetch(e.request))); else if (EXTRA.includes(u)) e.respondWith(caches.match(u).then((r) => r || fetch(e.request))); });
